@@ -179,6 +179,29 @@ export async function listMyComplaints(req: Request, res: Response, next: NextFu
 }
 
 
+export async function listMyAssignedComplaints(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const staffId = req.user!.sub;
+    const query = listComplaintsQuerySchema.parse(req.query);
+
+    const result = await complaintService.listMyAssignedComplaints(
+      staffId,
+      query
+    );
+
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function deleteComplaint(req: Request, res: Response, next: NextFunction) {
   try {
     const { id } = complaintIdParamSchema.parse(req.params);

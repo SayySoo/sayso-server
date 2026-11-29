@@ -286,5 +286,13 @@ router.patch(
     complaintController.updateComplaint
 );
 
+
+router.get(
+  "/assigned/me",
+  requireAuth,
+  requireRole("staff"),
+  complaintController.listMyAssignedComplaints
+);
+
 export default router;
 
