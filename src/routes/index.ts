@@ -22,4 +22,4 @@ router.use("/staff",staffRoutes);
 router.use("/public", publicRoutes);
 router.use("/chat",chatRoutes);
 
-export default router;
+export default router;  

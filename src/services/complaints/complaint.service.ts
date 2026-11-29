@@ -49,7 +49,7 @@ D. Counts matching complaints
 E. Shapes the result using the DTO */
 
 
-export async function _listComplaintsFromDB(query: ListComplaintsQuery) {
+export async function _listComplaintsFromDB(query: ListComplaintsQuery, assignedStaffId?: number) {
   // ---------- Build WHERE conditions ----------
   const conditions: SQL[] = [];
 
@@ -67,6 +67,13 @@ export async function _listComplaintsFromDB(query: ListComplaintsQuery) {
 
   if (query.departmentId)
     conditions.push(eq(complaints.departmentId, query.departmentId));
+
+  // Only fetch complaints assigned to this staff member
+  if (assignedStaffId !== undefined) {
+    conditions.push(
+    eq(complaints.assignedStaffId, assignedStaffId)
+  );
+}
 
   if (query.search) {
     const term = `%${query.search}%`;
@@ -932,4 +939,28 @@ export async function updateComplaint(
 
   // 7. Return updated resource
   return getComplaintById(complaintId);
+}
+
+export async function listMyAssignedComplaints(
+  staffId: number,
+  query: ListComplaintsQuery
+) {
+  if (!Number.isInteger(staffId) || staffId <= 0) {
+    throw ApiError.badRequest("Invalid staff ID");
+  }
+
+  const key = `complaints:list:assigned:${staffId}:${JSON.stringify({
+    page: query.page,
+    limit: query.limit,
+    status: query.status ?? null,
+    priority: query.priority ?? null,
+    categoryId: query.categoryId ?? null,
+    search: query.search ?? null,
+  })}`;
+
+  return cache.wrap(
+    key,
+    () => _listComplaintsFromDB(query, staffId),
+    60
+  );
 }
